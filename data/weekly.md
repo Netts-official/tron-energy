@@ -15,7 +15,7 @@ any order-specific adjustments. Check [current prices](https://netts.io/pricing.
 Weekend change relative to weekdays was -15.20%.
 Each date has equal weight. Historical averages do not predict a future quote.
 
-Source observation at 2026-12-17 22:06:00 UTC from the public
+Source observation at 2026-12-17 22:46:00 UTC from the public
 [Netts MCP](https://doc.netts.io/api/mcp) tool `get_energy_price_history` with `days=30`.
 
 [Daily CSV](weekly.csv) · [Method](README.md) · [Calculator](../README.md)
