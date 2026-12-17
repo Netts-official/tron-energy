@@ -1,0 +1,45 @@
+name: Netts public Energy price report
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/weekly.yml'
+      - 'tools/weekly.py'
+
+permissions: {}
+
+concurrency:
+  group: public-energy-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.repository == 'Netts-official/tron-energy' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the calculator and validation rules
+        run: python3 -B -m unittest discover -s tools
+      - name: Check the latest complete UTC window
+        run: |
+          python3 -B tools/weekly.py --live
+          python3 -B tools/price_window.py data/weekly.csv
+      - name: Publish only the report and the daily rates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git add -- data/weekly.csv data/weekly.md
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the 28-day Netts Energy rate comparison" -- data/weekly.csv data/weekly.md
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main

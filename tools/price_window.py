@@ -3,7 +3,7 @@
 import argparse
 import csv
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from statistics import mean
@@ -15,7 +15,15 @@ def from_mcp(payload):
     """Select the most recent 28 complete days from a daily Netts MCP result."""
     if payload["days"] not in (30, 90, 180) or not payload["bucket"].startswith("day"):
         raise ValueError("expected daily points from get_energy_price_history")
-    points = [p for p in payload["points"] if p["hours"] == 24]
+    observed = datetime.fromisoformat(payload["observed_at_utc"].replace("Z", "+00:00"))
+    if observed.utcoffset() != timedelta(0):
+        raise ValueError("expected a UTC observation timestamp")
+    # At 23:xx a day can already have 24 buckets while the last is still open.
+    today = observed.astimezone(timezone.utc).date()
+    points = [p for p in payload["points"]
+              if p["hours"] == 24 and date.fromisoformat(p["day_utc"]) < today]
+    if not points or max(date.fromisoformat(p["day_utc"]) for p in points) != today - timedelta(days=1):
+        raise ValueError("latest complete UTC day missing")
     if len(set(p["day_utc"] for p in points)) != len(points):
         raise ValueError("duplicate UTC day")
     keys = ("day_utc", "avg", "min", "max", "hours")

@@ -41,8 +41,9 @@ class WindowTests(unittest.TestCase):
     def test_export_selects_only_complete_days(self):
         points = [dict(day_utc=r["day_utc"], avg=r["avg_sun"], min=r["min_sun"],
                        max=r["max_sun"], hours=24) for r in self.rows]
-        payload = dict(days=30, bucket="day (UTC)", points=points[::-1] + [
-            dict(day_utc="2026-12-17", hours=12)])
+        payload = dict(days=30, observed_at_utc="2026-12-17T23:15:00Z",
+                       bucket="day (UTC)", points=points[::-1] + [
+            dict(day_utc="2026-12-17", hours=24)])
         self.assertEqual(from_mcp(payload), self.rows)
         payload["days"] = 7
         with self.assertRaises(ValueError):

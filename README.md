@@ -1,6 +1,6 @@
 # TRON Energy for USDT transfers
 
-[Русская версия](README.ru.md) · [Energy calculator](https://netts.io/tools/converter/) · [MCP guide](guides/mcp.md) · [Price data](data/README.md)
+[Русская версия](README.ru.md) · [Energy calculator](https://netts.io/tools/converter/) · [MCP guide](guides/mcp.md) · [Latest 28-day report](data/weekly.md)
 
 How much Energy does a TRC-20 USDT transfer need, and when is renting it worthwhile?
 Use these examples to compare a network burn with a one-hour rental, verify the numbers
@@ -27,6 +27,20 @@ It excludes Bandwidth, activation and other fees. Check the
 [TRON resource model](https://developers.tron.network/docs/resource-model),
 [Energy estimation guide](https://doc.netts.io/tron/how-to-find-out-how-much-energy-is-needed-for-a-transaction)
 and [current quotes](https://netts.io/pricing.php) before using a number.
+
+## Why did my wallet spend TRX even with Energy?
+
+In the [receipt guide](guides/receipt.md), split a transaction fee into Energy,
+Bandwidth and any unexplained remainder. Check `OUT_OF_ENERGY` before retrying.
+The script only needs amounts in SUN. The example uses synthetic fees.
+
+```sh
+python3 tools/receipt.py --fee 345000 --energy-fee 0 --net-fee 345000
+```
+
+Here the entire 0.345 TRX was for Bandwidth. More Energy would not have reduced the fee.
+For separate accounts, see [GasFree vs ordinary TRC-20 transfers](https://github.com/Netts-official/gasfree_tron/blob/main/guides/gasfree-vs-energy.md).
+Node operators can [check the network rates locally](https://github.com/Netts-official/lite_Tron_Node#check-tron-energy-and-bandwidth-prices).
 
 ## Compare costs offline
 
@@ -63,6 +77,9 @@ For a comparison that needs no wallet address, follow the [read-only walkthrough
 It covers prices, observation times, package sizes and incomplete data.
 
 ## Reproduce a four-week price comparison
+
+Read the [rolling report](data/weekly.md) or download its [CSV](data/weekly.csv).
+Check the dates before using the results. The original study below stays fixed.
 
 For 19 November through 16 December 2026 UTC, Netts' average one-hour quote was
 15.20% lower on weekends than on weekdays. This comparison covers one provider and one period.
