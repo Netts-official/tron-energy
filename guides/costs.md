@@ -45,6 +45,7 @@ With no TRX to burn the call may fail. An estimate does not guarantee execution.
 
 ## Before retrying a transfer
 
+[Reconcile the receipt](receipt.md) using the network fee and its component amounts.
 Check the original transaction ID and execution result. A pending or unknown status
 is not evidence of failure. If successful, verify the transfer event before considering
 a second payment. For a confirmed OUT_OF_ENERGY, check resource availability and

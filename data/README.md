@@ -12,6 +12,21 @@ That is a **15.20% lower rate** on weekends in this sample.
 | Saturday and Sunday | 8 | 21.61625 | 1.4051 | 2.8317 |
 | All | 28 | 24.38464 | 1.5850 | 3.1944 |
 
+## Rolling four-week report
+
+The [rolling report](weekly.md) and [CSV](weekly.csv) are separate from the dated
+study above. On Mondays at 06:23 UTC the [workflow](../.github/workflows/weekly.yml)
+requests 30 days of public quotes from [Netts MCP](https://doc.netts.io/api/mcp).
+It also runs on a change to the fetcher or schedule, and can be triggered manually.
+The observation must be from the same UTC date and at most two hours old. The current
+UTC day is excluded even at 23:59. The preceding 28 days must each contain 24
+hourly buckets with valid rates. If validation fails, the previous report remains
+in place. Always read its date range. Rates do not represent the whole market.
+
+To check the latest committed CSV offline, run `python3 tools/price_window.py data/weekly.csv`.
+To replace both local rolling files, run `python3 tools/weekly.py --live` from the root
+of a working copy. This sends only a public history request and protocol metadata.
+
 ## Scope and provenance
 
 Netts publishes this tariff and sells rentals. This is one provider's public
@@ -40,7 +55,7 @@ python3 tools/price_window.py data/netts-1h-2026-12-16.csv
 
 To study a different period, use [Netts MCP](../guides/mcp.md) to call
 `get_energy_price_history` with `{"days":30}`. Save the tool's JSON result object
-containing `days`, `bucket` and `points` as `history.json`, outside the repository.
+containing `observed_at_utc`, `days`, `bucket` and `points` as `history.json`, outside the repository.
 Do not save chat logs, credentials or the surrounding JSON-RPC envelope.
 
 ```sh
