@@ -1,0 +1,24 @@
+name: Offline examples
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test calculations and data quality
+        run: python3 -B -m unittest discover -s tools -v
+      - name: Verify published rate window
+        run: python3 tools/price_window.py data/netts-1h-2026-12-16.csv
+      - name: Test the API example without sending addresses
+        run: node --test examples/usdt-estimate.test.mjs
