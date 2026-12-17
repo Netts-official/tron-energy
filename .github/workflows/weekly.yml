@@ -1,5 +1,9 @@
 name: Netts public Energy price report
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/weekly.yml'
+      - 'tools/weekly.py'
   schedule:
     - cron: '23 6 * * 1'
   workflow_dispatch:
@@ -12,12 +16,26 @@ on:
 permissions: {}
 
 concurrency:
-  group: public-energy-report
+  group: public-energy-report-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: false
 
 jobs:
+  preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the public MCP window without publishing
+        run: |
+          python3 -B tools/weekly.py --live
+          python3 -B tools/price_window.py data/weekly.csv
   report:
-    if: github.repository == 'Netts-official/tron-energy' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.repository == 'Netts-official/tron-energy' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
     runs-on: ubuntu-24.04

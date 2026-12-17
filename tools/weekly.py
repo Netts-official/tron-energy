@@ -7,6 +7,7 @@ from decimal import Decimal
 import io
 import json
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 if __package__:
@@ -49,7 +50,8 @@ def result(response, request_id):
 
 def history():
     opener = build_opener(NoRedirect)
-    headers = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+    headers = {"User-Agent": "Netts-price-report/1.0 (+https://github.com/Netts-official/tron-energy)",
+               "Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 
     def send(method, params, request_id=None):
         data = {"jsonrpc": "2.0", "method": method, "params": params}
@@ -127,11 +129,15 @@ def main():
     parser.add_argument("--live", action="store_true", required=True,
                         help="Contact Netts MCP and refresh data/weekly.csv and data/weekly.md")
     parser.parse_args()
+    phase = "public MCP request"
     try:
-        table, markdown = report(history(), datetime.now(timezone.utc))
-    except Exception:
-        # Keep transport errors, server responses and identifiers out of public logs.
-        raise SystemExit("Could not validate a complete recent public price window. No update.") from None
+        payload = history()
+        phase = "price validation"
+        table, markdown = report(payload, datetime.now(timezone.utc))
+    except Exception as exc:
+        # Never log response bodies, exception messages, headers or identifiers.
+        kind = f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
+        raise SystemExit(f"Failed during {phase} ({kind}). No update.") from None
     (DATA / "weekly.csv").write_text(table, encoding="utf-8")
     (DATA / "weekly.md").write_text(markdown, encoding="utf-8")
 
